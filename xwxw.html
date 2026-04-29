@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>静文是个撒比波</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        html,body {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+        }
+
+        /* 傻逼金文 */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 99999;
+        }
+
+        /* 静文sb */
+        #pwdWrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .pwd-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.25);
+            width: 90%;
+            max-width: 420px;
+            padding: 50px 35px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        .pwd-box h2 {
+            color: #ffffff;
+            font-size: 24px;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+        .pwd-box input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        .pwd-box input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        .pwd-box button {
+            width: 100%;
+            padding: 14px;
+            background: #4068a0;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .pwd-box button:hover {
+            background: #537cb8;
+        }
+        .pwd-box button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        #tip {
+            color: #ff6b6b;
+            margin-top: 12px;
+            display: none;
+        }
+        #waitTip {
+            color: #ffcc00;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* 主内容默认隐藏，解锁后显示 */
+        #mainContent {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            background: #000;
+        }
+
+        /* 原有网页样式 底部黑化无留白 */
+        nav {
+            background: rgba(44, 62, 80, 0.85);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .logo {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 2rem;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #a8d4f0;
+        }
+        .banner {
+            height: 90vh;
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.7)), 
+                        url(https://picsum.photos/1920/1080) center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            text-align: center;
+        }
+        .banner h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .banner p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .btn {
+            padding: 0.8rem 2rem;
+            background: #4068a0;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #537cb8;
+        }
+        .section {
+            padding: 6rem 5%;
+            background: #000;
+            color: #eee;
+        }
+        .title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 4rem;
+            color: #fff;
+        }
+        .service-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .service-card {
+            text-align: center;
+            padding: 2rem;
+            box-shadow: 0 0 15px #222;
+            border-radius: 10px;
+            transition: transform 0.3s;
+            background: #111;
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+        }
+        .service-card h3 {
+            margin: 1rem 0;
+            color: #fff;
+        }
+        .service-card p {
+            color: #aaa;
+        }
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #333;
+            border-radius: 5px;
+            outline: none;
+            background: #111;
+            color: #fff;
+        }
+        .contact-form button {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            background: #4068a0;
+            color: #fff;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        footer {
+            background: #000;
+            color: #888;
+            text-align: center;
+            padding: 2rem 0;
+            border-top: 1px solid #222;
+        }
+        @media (max-width: 768px) {
+            .nav-links {display: none;}
+            .banner h1 {font-size: 2rem;}
+        }
+    </style>
+</head>
+<body>
+    <!-- 静文 -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- 姓梦 -->
+    <div id="pwdWrap">
+        <div class="pwd-box">
+            <h2>静文是谁</h2>
+            <input type="password" id="pwdInput" placeholder="输入卡密">
+            <button id="submitBtn" onclick="checkPwd()">立即进入</button>
+            <div id="tip">卡密错误，请重新输入</div>
+            <div id="waitTip">请等待 xx 秒后再尝试...</div>
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div id="mainContent">
+        <nav>
+            <div class="logo">孟静文</div>
+            <div class="nav-links">
+                <a href="#home">🐔文</a>
+                <a href="#about">🐔</a>
+                <a href="#service酱味打击</a>
+                <a href="#contact">么么哒</a>
+            </div>
+        </nav>
+        <section class="banner" id="home">
+            <h1>静文</h1>
+            <p>一个出生静文</p>
+            <a href="#service" class="btn">了解更多</a>
+        </section>
+        <section class="section" id="about">
+            <h2 class="title">关于静文</h2>
+            <p style="max-width: 800px; margin: 0 auto; line-height: 1.8; font-size: 1.1rem; color: #aaa;">
+                都是酱味打🐔，🐔文没想当铜陵人
+            </p>
+        </section>
+        <section class="section" id="service">
+            <h2 class="title">骂人</h2>
+            <div class="service-row">
+                <div class="service-card"><h3>静文</h3>鸡鸡文</p></div>
+                <div class="service-card"><h3>出生</h3><p>静文</p></div>
+                <div class="service-card"><h3>出生</h3><p>静文</p></div>
+            </div>
+        </section>
+        <section class="section" id="contact">
+            <h2 class="title">联系静文</h2>
+            <form class="contact-form">
+                <input type="text" placeholder="请输入姓名">
+                <input type="email" placeholder="请输入男女">
+                <textarea rows="5" placeholder="请输入年龄"></textarea>
+                <button type="submit">提交留言</button>
+            </form>
+        </section>
+        <footer>
+            <p>© 2025 全屏飘雪加密网页 版权所有</p>
+        </footer>
+    </div>
+
+<script>
+// 配置
+const correctPwd = "sblz666";
+let errorCount = 0;         // 错误次数
+let lockTime = 30;          // 初始封禁30秒
+let isLocked = false;       // 是否封禁
+
+const pwdInput = document.getElementById("pwdInput");
+const submitBtn = document.getElementById("submitBtn");
+const tip = document.getElementById("tip");
+const waitTip = document.getElementById("waitTip");
+
+// 校验卡密
+function checkPwd(){
+    if(isLocked) return;
+
+    let val = pwdInput.value.trim();
+    tip.style.display = "none";
+    waitTip.style.display = "none";
+
+    if(val === correctPwd){
+        // 密码正确，重置错误次数
+        errorCount = 0;
+        lockTime = 30;
+        document.getElementById("pwdWrap").style.display = "none";
+        document.getElementById("mainContent").style.display = "block";
+    }else{
+        // 密码错误
+        errorCount++;
+        tip.style.display = "block";
+        pwdInput.value = "";
+
+        // 输错3次开始封禁
+        if(errorCount >= 3){
+            lockUser();
+        }
+    }
+}
+
+// 封禁倒计时 + 时间翻倍
+function lockUser(){
+    isLocked = true;
+    submitBtn.disabled = true;
+    pwdInput.disabled = true;
+
+    let t = lockTime;
+    waitTip.style.display = "block";
+    waitTip.innerText = `已锁定，请等待 ${t} 秒后重试`;
+
+    let timer = setInterval(()=>{
+        t--;
+        waitTip.innerText = `已锁定，请等待 ${t} 秒后重试`;
+        if(t <= 0){
+            clearInterval(timer);
+            isLocked = false;
+            submitBtn.disabled = false;
+            pwdInput.disabled = false;
+            waitTip.style.display = "none";
+            // 下次输错翻倍
+            lockTime *= 2;
+        }
+    },1000);
+}
+
+// 回车登录
+pwdInput.addEventListener("keydown",e=>{
+    if(e.key==="Enter") checkPwd();
+});
+
+// 全屏飘雪特效
+const canvas = document.getElementById('snowCanvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+let snowArr = [];
+
+class Snow{
+    constructor(){
+        this.x = Math.random() * w;
+        this.y = Math.random() * h - h;
+        this.r = Math.random() * 2 + 1;
+        this.speed = Math.random() * 1 + 0.5;
+        this.wind = Math.random() * 0.5 - 0.25;
+    }
+    update(){
+        this.y += this.speed;
+        this.x += this.wind;
+        if(this.y > h){
+            this.y = -10;
+            this.x = Math.random() * w;
+        }
+    }
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.fill();
+    }
+}
+
+for(let i=0;i<120;i++){
+    snowArr.push(new Snow());
+}
+
+function animate(){
+    ctx.clearRect(0,0,w,h);
+    snowArr.forEach(s=>{
+        s.update();
+        s.draw();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
+
